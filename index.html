@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Merge Conflict — WebGL</title>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        min-height: 100dvh;
+        background: radial-gradient(circle at 50% 40%, #0d1628 0%, #060910 72%);
+        color: #d6e4ff;
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+      main {
+        width: min(100%, 420px);
+        padding: 32px 28px;
+        border-radius: 16px;
+        background: rgba(13, 22, 40, 0.82);
+        border: 1px solid rgba(126, 232, 250, 0.22);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+        text-align: center;
+      }
+      h1 {
+        margin: 0 0 10px;
+        font-size: 28px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #7ee8fa;
+      }
+      p {
+        margin: 0 0 24px;
+        font-size: 15px;
+        line-height: 1.5;
+        color: rgba(214, 228, 255, 0.82);
+      }
+      a.play {
+        display: inline-block;
+        padding: 13px 28px;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #27d7ff, #7ee8fa);
+        color: #060910;
+        font-weight: 700;
+        font-size: 15px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        text-decoration: none;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+      }
+      a.play:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 24px rgba(39, 215, 255, 0.35);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Merge Conflict</h1>
+      <p>Play the WebGL build directly in your browser.</p>
+      <a class="play" href="./merge-conflict/">Play Game</a>
+    </main>
+  </body>
+</html>
