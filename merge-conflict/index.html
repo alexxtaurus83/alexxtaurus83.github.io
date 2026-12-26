@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en-us">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <title>Merge Conflict</title>
+    <link rel="shortcut icon" href="TemplateData/favicon.ico?v=1.3.1">
+    <link rel="apple-touch-icon" href="TemplateData/apple-touch-icon.png?v=1.3.1">
+    <style>
+      *, *::before, *::after {
+        box-sizing: border-box;
+      }
+      html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100dvh;
+        overflow: hidden;
+        background: #060910;
+        color: #d6e4ff;
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+      }
+      #unity-container {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100dvh;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(circle at 50% 45%, #0d1628 0%, #060910 72%);
+      }
+      #unity-fullscreen-container {
+        position: relative;
+        aspect-ratio: 360 / 690;
+        height: min(100dvh, calc(100vw * 690 / 360));
+        width: auto;
+        max-width: 100vw;
+        max-height: 100dvh;
+        overflow: hidden;
+        background: #231F20;
+        box-shadow: 0 0 40px rgba(0, 0, 0, 0.75);
+      }
+      @media (max-aspect-ratio: 360 / 690) {
+        #unity-fullscreen-container {
+          width: 100%;
+          height: 100%;
+          aspect-ratio: auto;
+          box-shadow: none;
+        }
+      }
+      #unity-fullscreen-container:fullscreen {
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        max-height: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #060910;
+      }
+      /* Landscape launch: the whole window. Never narrower than 4:3, the narrowest screen the wide layout is built for. */
+      #unity-fullscreen-container.wide {
+        width: 100vw;
+        height: min(100dvh, calc(100vw * 3 / 4));
+        aspect-ratio: auto;
+        box-shadow: none;
+      }
+      #unity-canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        background: #231F20;
+        touch-action: none;
+      }
+      #unity-fullscreen-container:fullscreen #unity-canvas {
+        aspect-ratio: 360 / 690;
+        height: min(100vh, calc(100vw * 690 / 360));
+        width: auto;
+      }
+      @media (max-aspect-ratio: 360 / 690) {
+        #unity-fullscreen-container:fullscreen #unity-canvas {
+          width: 100%;
+          height: 100%;
+          aspect-ratio: auto;
+        }
+      }
+      #unity-fullscreen-container.wide:fullscreen #unity-canvas {
+        aspect-ratio: auto;
+        width: 100vw;
+        height: min(100vh, calc(100vw * 3 / 4));
+      }
+      #unity-loading-container {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(6, 9, 16, 0.88);
+        backdrop-filter: blur(4px);
+        z-index: 2;
+      }
+      #unity-loading-bar {
+        width: min(72%, 240px);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+      }
+      #unity-loading-title {
+        font-size: 13px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #7ee8fa;
+      }
+      #unity-progress-bar-empty {
+        width: 100%;
+        height: 6px;
+        border-radius: 999px;
+        background: rgba(126, 232, 250, 0.16);
+        overflow: hidden;
+      }
+      #unity-progress-bar-full {
+        width: 0%;
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #27d7ff, #7ee8fa);
+        transition: width 0.1s linear;
+      }
+      #unity-warning {
+        position: absolute;
+        left: 50%;
+        top: 12px;
+        transform: translateX(-50%);
+        width: calc(100% - 24px);
+        z-index: 4;
+        display: none;
+        font-size: 12px;
+        color: #111;
+      }
+      #diagnostics-icon {
+        position: fixed;
+        bottom: 10px;
+        right: 10px;
+        z-index: 5;
+        cursor: pointer;
+      }
+      #dev-toolbar {
+        position: fixed;
+        bottom: 8px;
+        left: 8px;
+        z-index: 5;
+        display: flex;
+        gap: 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="unity-container">
+      <div id="unity-fullscreen-container">
+        <canvas id="unity-canvas" width="720" height="1380" tabindex="-1"></canvas>
+        <div id="unity-loading-container">
+          <div id="unity-loading-bar">
+            <div id="unity-loading-title">Merge Conflict</div>
+            <div id="unity-progress-bar-empty">
+              <div id="unity-progress-bar-full"></div>
+            </div>
+          </div>
+        </div>
+        <div id="unity-warning"></div>
+      </div>
+    </div>
+    <script>
+      let canvas = document.querySelector("#unity-canvas");
+      let fullscreenContainer = document.querySelector("#unity-fullscreen-container");
+
+      // The game picks its layout once, from the first canvas size, so the frame is chosen once too: a landscape window
+      // (1.15 or wider) on anything but a phone is filled, everything else keeps the 360:690 portrait frame.
+      // In an iframe (itch.io) the window is the frame; the screen size still tells a phone apart.
+      if (window.innerWidth >= window.innerHeight * 1.15 && Math.min(window.screen.width, window.screen.height) >= 600) {
+        fullscreenContainer.classList.add("wide");
+      }
+
+      function unityShowBanner(msg, type) {
+        var warningBanner = document.querySelector("#unity-warning");
+        function updateBannerVisibility() {
+          warningBanner.style.display = warningBanner.children.length ? "block" : "none";
+        }
+        var div = document.createElement("div");
+        div.innerHTML = msg;
+        warningBanner.appendChild(div);
+        if (type == "error") div.style = "background: #ff5b6e; color: #fff; padding: 8px 10px; border-radius: 6px; margin-bottom: 6px;";
+        else {
+          if (type == "warning") div.style = "background: #ffd166; padding: 8px 10px; border-radius: 6px; margin-bottom: 6px;";
+          setTimeout(function() {
+            if (div.parentNode === warningBanner) warningBanner.removeChild(div);
+            updateBannerVisibility();
+          }, 5000);
+        }
+        updateBannerVisibility();
+      }
+
+      var buildUrl = "Build";
+      var loaderUrl = buildUrl + "/game.loader.js";
+      var config = {
+        arguments: [],
+        dataUrl: buildUrl + "/game.data",
+        frameworkUrl: buildUrl + "/game.framework.js",
+        codeUrl: buildUrl + "/game.wasm",
+        streamingAssetsUrl: "StreamingAssets",
+        fullscreenElementID: "unity-fullscreen-container",
+        autoSyncPersistentDataPath: true,
+        companyName: "Evial",
+        productName: "Merge Conflict",
+        productVersion: "1.3.1",
+        showBanner: unityShowBanner,
+      };
+
+
+      // TEMPORARY HOTFIX (UUM-164207): remove once Unity 6000.7 fixes JSPI touch SuspendError.
+      // Disables native WebAssembly JSPI before Unity loads so Unity uses its built-in non-JSPI fallback.
+      if (typeof WebAssembly === "object" && WebAssembly) {
+        ["promising", "Suspending"].forEach(function(prop) {
+          try { delete WebAssembly[prop]; } catch (e) {}
+          if (prop in WebAssembly && WebAssembly[prop] !== undefined) {
+            try { WebAssembly[prop] = undefined; } catch (e) {}
+          }
+        });
+        WebAssembly.JSPI_emulated = true;
+      }
+      // END TEMPORARY HOTFIX (UUM-164207)
+
+      var script = document.createElement("script");
+      script.src = loaderUrl;
+      script.onload = () => {
+        const loadingContainer = document.querySelector("#unity-loading-container");
+        const progressBarFull = document.querySelector("#unity-progress-bar-full");
+
+        createUnityInstance(canvas, config, (progress) => {
+          if (progress < 1) {
+            loadingContainer.style.display = "flex";
+            progressBarFull.style.width = 100 * progress + "%";
+          } else {
+            loadingContainer.style.display = "none";
+          }
+        }).then((unityInstance) => {
+        }).catch((message) => {
+          alert(message);
+        });
+      };
+
+      document.body.appendChild(script);
+    </script>
+  </body>
+</html>
