@@ -1,0 +1,4 @@
+@microsoft/signalr 11.0.0 (MIT)
+Source: https://registry.npmjs.org/@microsoft/signalr/-/signalr-11.0.0.tgz
+Artifact: package/dist/browser/signalr.min.js
+Integrity: sha512-NNYwAOYFaVH8HRt3YWUFJYETZ66G8P3K/g3Ch/6Od+Rrdpe/Uafe8iZp81UI7TIM7qRzjDe5DKUAuwsnt391zg==

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Merge Conflict</title>
+    <link rel="shortcut icon" href="TemplateData/favicon.ico">
+    <style>
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(circle at 50% 45%, #0d1628 0%, #060910 72%);
+        color: #d6e4ff;
+        font: 16px/1.5 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        text-align: center;
+      }
+      main { max-width: 320px; padding: 24px; }
+      h1 { margin: 0 0 12px; font-size: 22px; color: #7ee8fa; }
+      p { margin: 0 0 12px; }
+      a {
+        display: inline-block;
+        margin-top: 12px;
+        padding: 12px 28px;
+        border-radius: 6px;
+        background: #27d7ff;
+        color: #060910;
+        font-weight: 700;
+        text-decoration: none;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- The Exit button of the game opens this page (PageBridge_Leave): closed.html?<query of the game>#<language>. -->
+    <main>
+      <h1 id="title">You left the game</h1>
+      <p id="saved">Your progress is saved. You can close this tab.</p>
+      <p id="fullscreen">To leave full screen, press Esc on a computer or Back on a phone.</p>
+      <a id="again" href="index.html">Play again</a>
+    </main>
+    <script>
+      if (location.hash === "#ru") {
+        document.documentElement.lang = "ru";
+        document.getElementById("title").textContent = "Вы вышли из игры";
+        document.getElementById("saved").textContent = "Прогресс сохранён. Вкладку можно закрыть.";
+        document.getElementById("fullscreen").textContent = "Чтобы выйти из полного экрана, нажмите Esc на компьютере или «Назад» на телефоне.";
+        document.getElementById("again").textContent = "Играть снова";
+      }
+      document.getElementById("again").href = "index.html" + location.search;
+    </script>
+  </body>
+</html>
